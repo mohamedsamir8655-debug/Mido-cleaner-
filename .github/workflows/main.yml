@@ -37,10 +37,20 @@ jobs:
         fi
         PROJECT_DIR=$(dirname "$BUILD_FILE")
         cd "$PROJECT_DIR"
-        gradle assembleDebug
+        
+        # توحيد إصدار Java و Kotlin تلقائياً داخل ملف app/build.gradle.kts
+        if [ -f "app/build.gradle.kts" ]; then
+          sed -i 's/jvmTarget = "21"/jvmTarget = "1.8"/g' app/build.gradle.kts
+          sed -i 's/JavaVersion.VERSION_21/JavaVersion.VERSION_1_8/g' app/build.gradle.kts
+          sed -i 's/JavaVersion.VERSION_17/JavaVersion.VERSION_1_8/g' app/build.gradle.kts
+          sed -i 's/jvmTarget = "17"/jvmTarget = "1.8"/g' app/build.gradle.kts
+        fi
+        
+        gradle assembleDebug -Pkotlin.jvm.target.validation.mode=ignore
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
         path: "**/build/outputs/apk/debug/*.apk"
+concurrency: 
